@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PID Config - Tank_A</title>
+  <meta http-equiv="refresh" content="15">
+  <style>body{font-family:Arial;background:#112;background:#001f3f;color:#fff;text-align:center;padding:40px}</style>
+</head>
+<body>
+  <h1>PID Configuration - Tank_A</h1>
+  <pre id="data">Loading...</pre>
+  <script>
+    fetch('/api/config/latest')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('data').textContent = 
+          `Device   : ${d.device_id||'Tank_A'}\n`+
+          `Kp        : ${d.kp||'-'}\n`+
+          `Ki        : ${d.ki||'-'}\n`+
+          `Kd        : ${d.kd||'-'}\n`+
+          `T_LAG     : ${d.t_lag||'-'} ms\n`+
+          `Updated   : ${d.created_at ? new Date(d.created_at).toLocaleString() : '-'}`
+      });
+  </script>
+</body>
+</html>

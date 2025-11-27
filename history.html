@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live History - Tank_A</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>body{background:#001f3f;color:#fff;padding:20px}</style>
+</head>
+<body>
+  <h1 style="text-align:center">Tank_A Live Water Level</h1>
+  <canvas id="chart" height="400"></canvas>
+  <div style="text-align:center;margin-top:20px">
+    <button onclick="load(1)">1h</button>
+    <button onclick="load(3)">3h</button>
+    <button onclick="load(6)">6h</button>
+    <button onclick="load(24)">24h</button>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('chart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels: [], datasets: [
+        { label: 'Current Level %', data: [], borderColor: '#4fc3f7', fill: false },
+        { label: 'Target Level %', data: [], borderColor: '#ff9800', fill: false }
+      ]},
+      options: { scales: { y: { min: 0, max: 100 } } }
+    });
+
+    function load(hours=1){
+      fetch('/api/data/history?hours='+hours)
+        .then(r=>r.json())
+        .then(data=>{
+          chart.data.labels = data.map(r=>new Date(r.created_at).toLocaleTimeString());
+          chart.data.datasets[0].data = data.map(r=>r.current_level);
+          chart.data.datasets[1].data = data.map(r=>r.target_level);
+          chart.update();
+        });
+    }
+    load(1);
+    setInterval(()=>load(1), 15000);
+  </script>
+</body>
+</html>
